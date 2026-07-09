@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Training Plan</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%2315201d'/%3E%3Ctext x='90' y='118' font-family='Georgia,serif' font-size='96' font-style='italic' fill='%234a7a63' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --ink:#15201d; --ink-soft:#47564f; --ink-faint:#7b8a83;
+    --paper:#fbfaf7; --card:#fff; --rule:#e2e5e0;
+    --sage:#4a7a63; --sage-pale:#edf3ef; --sage-mid:#cfe0d6;
+    --clay:#b5623c; --clay-pale:#fbf0ea;
+    --amber-pale:#fdf5e3; --rose-pale:#fbeeee; --rose-line:#b8534f;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Inter',-apple-system,system-ui,sans-serif;
+    font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .wrap { max-width:940px; margin:0 auto; padding:36px 20px 80px; }
+
+  header { margin-bottom:34px; }
+  .eyebrow { font-family:'JetBrains Mono',monospace; font-size:11px;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--sage); margin-bottom:12px; }
+  h1 { font-family:'Fraunces',Georgia,serif; font-weight:600;
+    font-size:clamp(28px,6vw,44px); line-height:1.08; letter-spacing:-.02em; margin:0 0 12px; }
+  h1 em { font-style:italic; color:var(--sage); }
+  .lede { font-size:15.5px; color:var(--ink-soft); max-width:60ch; margin:0; }
+
+  .phase-switch { display:inline-flex; background:var(--card); border:1px solid var(--rule);
+    border-radius:100px; padding:4px; margin:30px 0 6px; gap:2px; flex-wrap:wrap; }
+  .phase-btn { appearance:none; border:0; background:transparent; font:inherit;
+    font-size:14px; font-weight:500; color:var(--ink-faint);
+    padding:9px 18px; border-radius:100px; cursor:pointer; white-space:nowrap;
+    transition:background .18s,color .18s; }
+  .phase-btn[aria-selected="true"] { background:var(--ink); color:var(--paper); }
+  .phase-btn:focus-visible { outline:2px solid var(--sage); outline-offset:2px; }
+
+  .rail { display:flex; gap:6px; overflow-x:auto; padding:4px 0 12px; margin:18px 0 4px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .rail::-webkit-scrollbar { display:none; }
+  .day-btn { appearance:none; background:var(--card); border:1px solid var(--rule);
+    border-radius:10px; padding:10px 14px; min-width:86px; cursor:pointer; font:inherit;
+    text-align:left; flex-shrink:0; transition:border-color .16s,background .16s; }
+  .day-btn[aria-selected="true"] { background:var(--ink); border-color:var(--ink); }
+  .day-btn[aria-selected="true"] .dname { color:var(--paper); }
+  .day-btn[aria-selected="true"] .dfocus { color:var(--sage-mid); }
+  .day-btn:focus-visible { outline:2px solid var(--sage); outline-offset:2px; }
+  .dname { display:block; font-family:'JetBrains Mono',monospace; font-size:11px;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:3px; }
+  .dfocus { display:block; font-size:13px; font-weight:500; color:var(--ink); line-height:1.3; }
+
+  .day-head { padding:24px 0 16px; border-bottom:1px solid var(--rule); margin-bottom:20px; }
+  .day-head h2 { font-family:'Fraunces',Georgia,serif; font-size:26px; font-weight:600;
+    letter-spacing:-.01em; margin:0 0 6px; }
+  .day-head p { margin:0; color:var(--ink-soft); font-size:15px; max-width:62ch; }
+  .where { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:.1em; text-transform:uppercase; padding:4px 9px; border-radius:5px; margin-bottom:11px; }
+  .where.gym{background:var(--sage-pale);color:var(--sage);}
+  .where.road{background:var(--clay-pale);color:var(--clay);}
+  .where.rest{background:var(--amber-pale);color:#8a6410;}
+
+  .ex-list { display:flex; flex-direction:column; gap:10px; }
+  .ex { background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:17px 19px; }
+  .ex-top { display:flex; align-items:baseline; justify-content:space-between; gap:14px; margin-bottom:8px; }
+  .ex-name { font-size:16px; font-weight:600; letter-spacing:-.005em; }
+  .prescription { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--sage);
+    background:var(--sage-pale); padding:4px 10px; border-radius:6px; white-space:nowrap; flex-shrink:0; }
+  .ex-how { font-size:14.5px; color:var(--ink-soft); margin:0 0 10px; }
+  .ex-tip { font-size:13.5px; color:var(--ink-faint); border-left:2px solid var(--sage-mid);
+    padding-left:11px; margin:0; }
+
+  .log-zone { margin-top:15px; padding-top:14px; border-top:1px dashed var(--rule); }
+  .last-time { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-faint);
+    margin-bottom:10px; display:block; }
+  .last-time b { color:var(--sage); font-weight:500; }
+  .log-row { display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; }
+  .field { display:flex; flex-direction:column; gap:3px; }
+  .field label { font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); }
+  .field input { width:80px; height:42px; padding:0 10px; border:1px solid var(--rule);
+    border-radius:8px; font:inherit; font-size:16px; background:var(--paper); color:var(--ink); }
+  .field input:focus { outline:2px solid var(--sage); outline-offset:-1px; border-color:var(--sage); }
+  .field input.wide { width:100%; min-width:150px; }
+  .field.grow { flex:1; min-width:150px; }
+  .save-btn { appearance:none; height:42px; padding:0 18px; border:1px solid var(--ink);
+    border-radius:8px; background:var(--ink); color:var(--paper); font:inherit;
+    font-size:14px; font-weight:500; cursor:pointer; transition:opacity .16s; }
+  .save-btn:active { transform:scale(.98); }
+  .save-btn.saved { background:var(--sage); border-color:var(--sage); }
+  .save-btn:focus-visible { outline:2px solid var(--sage); outline-offset:2px; }
+
+  .rest-card { background:var(--amber-pale); border:1px solid #f0dfae; border-radius:12px;
+    padding:38px 26px; text-align:center; }
+  .rest-card p { font-family:'Fraunces',Georgia,serif; font-size:19px; font-style:italic;
+    color:#7a5a12; margin:0 auto; max-width:44ch; }
+
+  .tri-bar { display:flex; flex-wrap:wrap; gap:6px; margin:20px 0 24px; align-items:center; }
+  .tri-label { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--ink-faint); margin-right:4px; }
+  .tri-btn { appearance:none; background:var(--card); border:1px solid var(--rule);
+    border-radius:100px; padding:7px 14px; font:inherit; font-size:13px; font-weight:500;
+    color:var(--ink-soft); cursor:pointer; transition:all .16s; }
+  .tri-btn[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:var(--paper); }
+  .tri-btn:focus-visible { outline:2px solid var(--sage); outline-offset:2px; }
+
+  .cat { margin-bottom:32px; }
+  .cat-head { display:flex; align-items:baseline; gap:12px; margin-bottom:13px;
+    padding-bottom:9px; border-bottom:1px solid var(--rule); }
+  .cat-head h3 { font-family:'Fraunces',Georgia,serif; font-size:20px; font-weight:600;
+    margin:0; letter-spacing:-.01em; }
+  .cat-count { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-faint); }
+  .cat.warn .cat-head h3 { color:var(--rose-line); }
+  .cat.warn .ex { background:var(--rose-pale); border-color:#f0d3d2; }
+  .cat.warn .ex-tip { border-left-color:#e0aeac; }
+  .tri-pills { display:flex; gap:4px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end; }
+  .pill { font-family:'JetBrains Mono',monospace; font-size:11px; padding:3px 8px;
+    border-radius:5px; font-weight:500; }
+  .pill.t1{background:var(--sage-pale);color:var(--sage);}
+  .pill.t2{background:var(--amber-pale);color:#8a6410;}
+  .pill.t3{background:var(--rose-pale);color:var(--rose-line);}
+
+  .hist-day { margin-bottom:28px; }
+  .hist-date { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--sage); padding-bottom:8px;
+    border-bottom:1px solid var(--rule); margin-bottom:11px; }
+  .hist-row { display:flex; align-items:center; gap:12px; background:var(--card);
+    border:1px solid var(--rule); border-radius:10px; padding:12px 15px; margin-bottom:7px; }
+  .hist-name { font-weight:500; font-size:15px; flex:1; min-width:0; }
+  .hist-val { font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--sage);
+    background:var(--sage-pale); padding:4px 10px; border-radius:6px; white-space:nowrap; }
+  .del-btn { appearance:none; background:none; border:0; cursor:pointer; color:var(--ink-faint);
+    font-size:20px; line-height:1; padding:4px 8px; border-radius:6px; }
+  .del-btn:active { color:var(--rose-line); background:var(--rose-pale); }
+
+  .hist-tools { display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:22px; gap:10px; flex-wrap:wrap; }
+  .hist-count { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-faint); }
+  .tool-group { display:flex; gap:7px; flex-wrap:wrap; }
+  .tool-btn { appearance:none; background:var(--card); border:1px solid var(--rule);
+    border-radius:8px; padding:9px 14px; font:inherit; font-size:13px;
+    color:var(--ink-soft); cursor:pointer; }
+  .tool-btn.danger { color:var(--rose-line); }
+  .tool-btn:active { background:var(--sage-pale); }
+
+  .banner { background:var(--sage-pale); border:1px solid var(--sage-mid); border-radius:10px;
+    padding:11px 14px; font-size:13px; color:var(--sage); margin-bottom:20px; display:none; }
+  .banner.show { display:block; }
+
+  .empty { padding:42px 20px; text-align:center; color:var(--ink-faint); font-style:italic; }
+  .note { margin-top:44px; padding:18px 20px; background:var(--card); border:1px solid var(--rule);
+    border-left:3px solid var(--clay); border-radius:0 10px 10px 0; font-size:14px; color:var(--ink-soft); }
+  .note strong { color:var(--ink); font-weight:600; }
+  .panel[hidden] { display:none; }
+
+  @media (max-width:620px) {
+    .wrap { padding:26px 15px 60px; }
+    .ex-top { flex-direction:column; align-items:flex-start; gap:8px; }
+    .cat-head { flex-direction:column; align-items:flex-start; gap:6px; }
+    .hist-row { flex-wrap:wrap; }
+  }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Training plan · September onward</div>
+    <h1>Preparing your body<br>for <em>pregnancy and birth</em></h1>
+    <p class="lede">Two phases, plus a log. The first builds strength, pelvic floor control, and aerobic base before conception. The second adapts everything for a body that's growing a person.</p>
+  </header>
+
+  <div class="phase-switch" role="tablist" aria-label="Section">
+    <button class="phase-btn" role="tab" aria-selected="true"  data-phase="pre">Before pregnancy</button>
+    <button class="phase-btn" role="tab" aria-selected="false" data-phase="during">During pregnancy</button>
+    <button class="phase-btn" role="tab" aria-selected="false" data-phase="history">Log</button>
+  </div>
+
+  <section id="panel-pre" class="panel" role="tabpanel">
+    <nav class="rail" id="day-rail" role="tablist" aria-label="Day of week"></nav>
+    <div id="day-body"></div>
+  </section>
+
+  <section id="panel-during" class="panel" role="tabpanel" hidden>
+    <div class="tri-bar">
+      <span class="tri-label">Trimester</span>
+      <button class="tri-btn" aria-pressed="true"  data-tri="all">All</button>
+      <button class="tri-btn" aria-pressed="false" data-tri="1">First</button>
+      <button class="tri-btn" aria-pressed="false" data-tri="2">Second</button>
+      <button class="tri-btn" aria-pressed="false" data-tri="3">Third</button>
+    </div>
+    <div id="during-body"></div>
+  </section>
+
+  <section id="panel-history" class="panel" role="tabpanel" hidden>
+    <div class="banner" id="storage-warn">Storage is unavailable here, so entries last only for this session. Open this page from your own hosted copy for permanent logs.</div>
+    <div class="hist-tools">
+      <span class="hist-count" id="hist-count">No entries yet</span>
+      <div class="tool-group">
+        <button class="tool-btn" id="export-btn">Export backup</button>
+        <button class="tool-btn" id="import-btn">Import</button>
+        <button class="tool-btn danger" id="clear-all">Clear all</button>
+      </div>
+    </div>
+    <input type="file" id="import-file" accept="application/json" hidden>
+    <div id="hist-body"></div>
+  </section>
+
+  <div class="note">
+    <strong>Before you start.</strong> Talk to your OB or midwife before beginning or continuing any exercise program while trying to conceive or once pregnant. Every pregnancy is different, and this plan is a starting point for that conversation — not a substitute for it. Stop and call your provider if you experience bleeding, contractions, fluid leakage, chest pain, dizziness, or calf pain or swelling.
+  </div>
+
+</div>
+
+<script>
+const PRE = [
+  { day:"Monday", focus:"Easy run", where:"road",
+    desc:"Conversational pace, 30–40 minutes. If you can't speak in full sentences, slow down.",
+    items:[
+      { id:"mon-run", name:"Easy run", rx:"30–40 min", track:"cardio",
+        how:"Keep effort genuinely low — 60–70% of max heart rate, a pace where you could hold a conversation the whole way. Finish with five minutes of walking.",
+        tip:"This is aerobic base building, not speed work. Resist the urge to push." },
+      { id:"mon-hip", name:"Hip flexor stretch", rx:"2 min / side", track:"none",
+        how:"Step one foot forward into a low lunge, back knee on the ground. Sink your hips forward and down until you feel the stretch across the front of the back hip. Hold, breathe, switch.",
+        tip:"Hip flexors tighten during pregnancy. Starting mobility work now pays off later." }
+    ]},
+  { day:"Tuesday", focus:"Core &amp; pelvic floor", where:"gym",
+    desc:"About 30 minutes at the gym. The most pregnancy-specific work you'll do all week.",
+    items:[
+      { id:"tue-kegel", name:"Kegels", rx:"3 × 20", track:"reps",
+        how:"Contract your pelvic floor as though stopping the flow of urine. Hold three seconds, then fully release for three. Rest 30 seconds between sets.",
+        tip:"The release matters as much as the squeeze. Don't hold your breath or clench your glutes." },
+      { id:"tue-pull", name:"Cable pull-through", rx:"3 × 12", track:"weight",
+        how:"Rope handle on the low pulley. Face away from the machine, feet shoulder-width. Hinge at the hips letting the cable draw back between your legs, then drive your hips forward to stand tall. Neutral spine throughout.",
+        tip:"Loads the pelvic floor and glutes together — far more effective than bodyweight alone." },
+      { id:"tue-wheel", name:"Ab wheel rollout", rx:"3 × 8–10", track:"reps",
+        how:"Kneel on a mat, hands under shoulders on the wheel. Roll forward slowly until your body is nearly parallel to the floor, then pull back using your core. Never let your lower back sag.",
+        tip:"Start with half rollouts. Deep core strength here beats any number of planks." },
+      { id:"tue-chop", name:"Cable woodchop", rx:"3 × 10 / side", track:"weight",
+        how:"Cable at the high pulley. Stand side-on, both hands on the handle. Pull diagonally down and across your body in a controlled chopping motion, rotating through the core. Return slowly.",
+        tip:"Rotational stability — the thing you'll use every time you lift a car seat." }
+    ]},
+  { day:"Wednesday", focus:"Hot yoga", where:"gym",
+    desc:"One class, 45–60 minutes. Mobility and hip opening, with the heat doing some of the work.",
+    items:[
+      { id:"wed-yoga", name:"Hot yoga class", rx:"45–60 min", track:"cardio",
+        how:"Focus on the hip-opening poses: pigeon, lizard, butterfly, wide-leg forward fold. Let the heat increase your range rather than forcing it. Hydrate well before and after.",
+        tip:"Stop hot yoga once you're pregnant — overheating carries real risk, especially in the first trimester." }
+    ]},
+  { day:"Thursday", focus:"Legs &amp; glutes", where:"gym",
+    desc:"About 45 minutes. Heavy, controlled work that builds the pelvis and back support you'll lean on for a year.",
+    items:[
+      { id:"thu-squat", name:"Barbell back squat", rx:"4 × 8", track:"weight",
+        how:"Bar at shoulder height in the rack. Brace, unrack, step back. Feet shoulder-width, toes slightly out. Squat to parallel with chest tall and knees tracking over toes. Drive through your heels. Rest 90 seconds.",
+        tip:"Use safety bars or a spotter. Real load means real strength gains." },
+      { id:"thu-rdl", name:"Romanian deadlift", rx:"3 × 10", track:"weight",
+        how:"Barbell or dumbbells at your thighs. Push your hips back, lowering the weight close along your legs. Feel the hamstring stretch, then drive your hips forward to stand. Flat back throughout.",
+        tip:"The best posterior-chain exercise for pregnancy prep. Builds everything that supports your pelvis." },
+      { id:"thu-thrust", name:"Barbell hip thrust", rx:"3 × 12", track:"weight",
+        how:"Upper back against a bench, barbell across your hips with a pad. Feet flat, hip-width. Drive through your heels until your body is parallel to the floor. Squeeze hard at the top, lower slowly.",
+        tip:"The gold-standard glute builder. Nothing bodyweight comes close." },
+      { id:"thu-abd", name:"Cable hip abduction", rx:"3 × 15 / side", track:"weight",
+        how:"Ankle cuff on the low cable, stand side-on. Slight knee bend. Sweep the outside leg away from your body against the resistance. Control the return. Switch sides.",
+        tip:"Hip abductor strength is what keeps your pelvis stable as you gain weight." }
+    ]},
+  { day:"Friday", focus:"Easy run", where:"road",
+    desc:"Your second easy run of the week, plus one accessory lift.",
+    items:[
+      { id:"fri-run", name:"Easy run", rx:"30–40 min", track:"cardio",
+        how:"Same rules as Monday: low heart rate, conversational, genuinely easy. This is recovery work, not a session. Walk when you need to.",
+        tip:"If Thursday left your legs heavy, make this a 30-minute brisk walk instead." },
+      { id:"fri-calf", name:"Seated calf raise", rx:"3 × 15–20", track:"weight",
+        how:"Pads across your thighs just above the knee. Rise onto your toes as high as you can, hold a beat, then lower slowly into a full stretch at the bottom. Add weight incrementally.",
+        tip:"The machine lets you load heavier than a step. Calf strength supports circulation later." }
+    ]},
+  { day:"Saturday", focus:"Long run", where:"road",
+    desc:"Time on feet over speed. Dial intensity back as September gets closer.",
+    items:[
+      { id:"sat-long", name:"Long run", rx:"Current distance", track:"cardio",
+        how:"Easy and conversational the whole way. As you approach September, shift the goal from distance to duration — 60 to 75 minutes at low effort, rather than chasing miles.",
+        tip:"This aerobic base is what carries you through pregnancy and postpartum recovery." },
+      { id:"sat-stretch", name:"Full body stretch", rx:"10 min", track:"none",
+        how:"Quads, hamstrings, hip flexors, calves, upper back. Thirty to forty-five seconds each. A good moment to fit in a round of Kegels while you cool down.",
+        tip:"Don't rush this. You've earned it." }
+    ]},
+  { day:"Sunday", focus:"Rest", where:"rest", desc:"",
+    rest:"Full rest. Sleep, hydrate, eat well. Recovery is where the adaptation actually happens." }
+];
+
+const DURING = [
+  { cat:"Running &amp; cardio", items:[
+    { name:"Easy running", tri:[1,2],
+      how:"Fully conversational pace — if you can't speak in sentences, walk. Reduce distance as your belly grows. Stop for pressure, pain, dizziness, or breathlessness.",
+      tip:"Most runners continue into the second trimester. Your body outranks the plan." },
+    { name:"Brisk walking", tri:[1,2,3],
+      how:"Enough pace to feel warm but still hold conversation. Flat or gentle terrain, supportive shoes. A maternity support belt helps in the third trimester.",
+      tip:"Safe right up to your due date. This becomes your main cardio in the third trimester." },
+    { name:"Stationary bike", tri:[1,2,3],
+      how:"Low impact and joint-friendly. Keep resistance moderate. Switch to a recumbent bike in the third trimester for comfort and stability.",
+      tip:"No outdoor cycling in the third trimester — balance shifts and fall risk climbs." },
+    { name:"Swimming", tri:[1,2,3],
+      how:"Laps at easy to moderate effort, or a prenatal water aerobics class. The water carries your belly weight, which is a relief by the third trimester.",
+      tip:"Avoid hot tubs and pools warmer than 100°F." }
+  ]},
+  { cat:"Pelvic floor", items:[
+    { name:"Kegels", tri:[1,2,3],
+      how:"Contract, hold three to five seconds, then fully release for the same. Lying, sitting, or standing — anywhere, any time. Three sets of 15–20, daily.",
+      tip:"The release is as important as the contraction. Do not skip these." },
+    { name:"Diaphragmatic breathing", tri:[1,2,3],
+      how:"Inhale slowly through your nose, letting the belly expand fully. Exhale through your mouth, letting the pelvic floor release naturally. Five to ten minutes daily.",
+      tip:"Connects breath to pelvic floor. This is what you'll use in labor." },
+    { name:"Pelvic tilts", tri:[1,2,3],
+      how:"Back to a wall, on hands and knees, or seated on a birth ball. Rock your pelvis slowly forward and back in a controlled motion. Ten to fifteen reps.",
+      tip:"Relieves lower back pain and keeps the pelvis mobile throughout." }
+  ]},
+  { cat:"Core", items:[
+    { name:"Bird dog", tri:[1,2],
+      how:"Hands and knees. Extend the opposite arm and leg slowly, back flat, hold two seconds. Reduce range if you feel abdominal pulling.",
+      tip:"Stop if you see doming or coning at your midline — that's a sign of diastasis recti." },
+    { name:"Side-lying leg lifts", tri:[1,2,3],
+      how:"Lie on your side, body in a straight line. Lift the top leg to hip height, hold, lower with control. Add a band early on for more challenge.",
+      tip:"Your core option when lying flat or on all fours stops being comfortable." },
+    { name:"Standing core brace", tri:[1,2,3],
+      how:"Feet hip-width. Inhale; on the exhale draw your lower belly gently inward and upward, like zipping a soft corset. Hold five seconds, ten reps.",
+      tip:"Replaces planks and crunches entirely. Safe in every trimester." }
+  ]},
+  { cat:"Lower body &amp; glutes", items:[
+    { name:"Goblet squat", tri:[1,2],
+      how:"Light dumbbell at the chest, feet wider than shoulder-width, toes out. Squat with your chest up, drive through the heels. Reduce weight and depth as the belly grows.",
+      tip:"Functional strength for pushing. Stop if you get pelvic pain." },
+    { name:"Sumo squat", tri:[1,2,3],
+      how:"Feet wide, toes turned out. Lower into a comfortable squat, holding a chair or doorframe for balance. Depth naturally decreases in the third trimester — that's fine.",
+      tip:"The wide stance reduces pelvic pressure compared with a narrow squat." },
+    { name:"Glute bridge", tri:[1,2],
+      how:"On your back, knees bent, feet flat. Drive through your heels to lift the hips, hold two seconds, lower slowly. Discontinue after week 20.",
+      tip:"After week 20, swap to the standing hip thrust below." },
+    { name:"Standing hip thrust", tri:[3],
+      how:"Face a wall, hands for support. Shift weight to one foot, hinge the opposite hip back and drive it forward, squeezing the glute at the top.",
+      tip:"The third-trimester replacement for glute bridges once lying flat is off the table." },
+    { name:"Calf raises", tri:[1,2,3],
+      how:"On a step with heels hanging off, or flat on the floor. Rise onto your toes, lower with control. Hold a railing. Bodyweight only in the third trimester.",
+      tip:"Supports circulation and reduces ankle swelling when you need it most." }
+  ]},
+  { cat:"Flexibility &amp; mobility", items:[
+    { name:"Seated butterfly", tri:[1,2,3],
+      how:"Sit tall, soles together, knees out. Press the knees gently toward the floor. A bolster or folded blanket under the hips helps in the third trimester.",
+      tip:"Opens the hips for labor positioning. One of the best stretches of the whole pregnancy." },
+    { name:"Cat-cow", tri:[1,2,3],
+      how:"On hands and knees, or seated on a birth ball. Inhale and drop the belly, looking up. Exhale and round the spine, tucking the chin. Move with the breath.",
+      tip:"Relieves back pain and encourages good baby positioning later on." },
+    { name:"Figure-four stretch", tri:[1,2],
+      how:"On your back, cross one ankle over the opposite thigh and draw both legs toward your chest. Switch to the standing version (holding a chair) after week 20.",
+      tip:"After week 20, use the standing version to avoid lying flat on your back." },
+    { name:"Birth ball hip circles", tri:[2,3],
+      how:"Sit on a 55–65cm birthing ball. Circle your hips slowly and widely, then try figure-eight motions. Use daily in the third trimester.",
+      tip:"Encourages optimal baby positioning and takes the edge off pelvic pressure." }
+  ]},
+  { cat:"What to avoid", warn:true, items:[
+    { name:"Lying flat on your back", tri:[2,3],
+      how:"After week 20, the uterus can compress the vena cava, reducing blood return to the heart. Substitute left-side lying, seated, or standing variations.",
+      tip:"Includes crunches, standard glute bridges, and most floor-based ab work." },
+    { name:"High-intensity intervals", tri:[1,2,3],
+      how:"Avoid pushing to breathlessness or high heart rate zones. Stay at conversational effort. Thermoregulation and joint laxity are both affected by pregnancy hormones.",
+      tip:"What felt moderate before pregnancy may be too intense now." },
+    { name:"Contact &amp; fall-risk sports", tri:[1,2,3],
+      how:"Skiing, outdoor cycling, contact sports, gymnastics. Your center of gravity shifts substantially in the second and third trimesters.",
+      tip:"Even in the first trimester, hormone-driven joint laxity raises injury risk." },
+    { name:"Heavy overhead lifting", tri:[2,3],
+      how:"Raises intra-abdominal pressure and strains the pelvic floor. Keep strength work at moderate load with controlled breathing.",
+      tip:"Never hold your breath during a lift while pregnant — no Valsalva." },
+    { name:"Hot yoga &amp; overheating", tri:[1,2,3],
+      how:"Core body temperature above 102°F can be harmful, especially in the first trimester. Skip hot yoga, hot tubs, saunas, and outdoor exercise in extreme heat.",
+      tip:"Stay hydrated, train in cool spaces, and stop immediately if you feel faint." }
+  ]}
+];
+
+/* ── Storage: localStorage with in-memory fallback ── */
+const KEY = "pregnancy-training-log-v1";
+let LOG = [];
+let persistent = true;
+
+function storageOK() {
+  try {
+    const t = "__t";
+    localStorage.setItem(t, "1");
+    localStorage.removeItem(t);
+    return true;
+  } catch (e) { return false; }
+}
+
+function loadLog() {
+  persistent = storageOK();
+  if (!persistent) { LOG = []; return; }
+  try {
+    const raw = localStorage.getItem(KEY);
+    LOG = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(LOG)) LOG = [];
+  } catch (e) { LOG = []; }
+}
+
+function saveLog() {
+  if (!persistent) return;
+  try { localStorage.setItem(KEY, JSON.stringify(LOG)); }
+  catch (e) { persistent = false; syncBanner(); }
+}
+
+function syncBanner() {
+  document.getElementById("storage-warn").classList.toggle("show", !persistent);
+}
+
+const nameById = {};
+PRE.forEach(d => (d.items || []).forEach(e => { nameById[e.id] = e.name; }));
+
+const lastEntry = id => {
+  const h = LOG.filter(e => e.id === id);
+  return h.length ? h[h.length - 1] : null;
+};
+
+function fmtEntry(e) {
+  const p = [];
+  if (e.weight) p.push(`${e.weight} lb`);
+  if (e.reps)   p.push(`× ${e.reps}`);
+  if (e.value)  p.push(e.value);
+  return p.join(" ") || "logged";
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+function prettyDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined,
+    { weekday:"long", month:"long", day:"numeric" });
+}
+
+/* ── Pre-pregnancy ── */
+const rail = document.getElementById("day-rail");
+const dayBody = document.getElementById("day-body");
+let activeDay = 0;
+
+PRE.forEach((d, i) => {
+  const b = document.createElement("button");
+  b.className = "day-btn";
+  b.setAttribute("role", "tab");
+  b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+  b.innerHTML = `<span class="dname">${d.day.slice(0,3)}</span><span class="dfocus">${d.focus}</span>`;
+  b.addEventListener("click", () => {
+    activeDay = i;
+    [...rail.children].forEach((x, j) => x.setAttribute("aria-selected", i === j ? "true" : "false"));
+    renderDay();
+  });
+  rail.appendChild(b);
+});
+
+function logFields(e) {
+  if (e.track === "none") return "";
+  const last = lastEntry(e.id);
+  const lastLine = last
+    ? `<span class="last-time">Last time · ${prettyDate(last.date)} — <b>${fmtEntry(last)}</b></span>`
+    : `<span class="last-time">No entries yet</span>`;
+
+  let inputs;
+  if (e.track === "weight") {
+    inputs = `<div class="field"><label for="w-${e.id}">Weight (lb)</label>
+        <input id="w-${e.id}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="—"></div>
+      <div class="field"><label for="r-${e.id}">Reps</label>
+        <input id="r-${e.id}" type="number" inputmode="numeric" min="0" step="1" placeholder="—"></div>`;
+  } else if (e.track === "reps") {
+    inputs = `<div class="field"><label for="r-${e.id}">Reps</label>
+        <input id="r-${e.id}" type="number" inputmode="numeric" min="0" step="1" placeholder="—"></div>`;
+  } else {
+    inputs = `<div class="field grow"><label for="v-${e.id}">Distance or time</label>
+        <input id="v-${e.id}" class="wide" type="text" placeholder="e.g. 4.2 mi · 38:10"></div>`;
+  }
+
+  return `<div class="log-zone">${lastLine}
+    <div class="log-row">${inputs}
+      <button class="save-btn" data-save="${e.id}" data-track="${e.track}">Save</button>
+    </div></div>`;
+}
+
+function renderDay() {
+  const d = PRE[activeDay];
+  const labels = { gym:"At the gym", road:"Outdoors or treadmill", rest:"Rest day" };
+
+  let html = `<div class="day-head">
+    <span class="where ${d.where}">${labels[d.where]}</span>
+    <h2>${d.focus}</h2>${d.desc ? `<p>${d.desc}</p>` : ""}</div>`;
+
+  if (d.rest) {
+    html += `<div class="rest-card"><p>${d.rest}</p></div>`;
+  } else {
+    html += `<div class="ex-list">` + d.items.map(e => `
+      <div class="ex">
+        <div class="ex-top"><span class="ex-name">${e.name}</span>
+          <span class="prescription">${e.rx}</span></div>
+        <p class="ex-how">${e.how}</p>
+        <p class="ex-tip">${e.tip}</p>
+        ${logFields(e)}
+      </div>`).join("") + `</div>`;
+  }
+  dayBody.innerHTML = html;
+  dayBody.querySelectorAll("[data-save]").forEach(b => b.addEventListener("click", () => handleSave(b)));
+}
+
+function handleSave(btn) {
+  const id = btn.dataset.save, track = btn.dataset.track;
+  const w = document.getElementById("w-" + id);
+  const r = document.getElementById("r-" + id);
+  const v = document.getElementById("v-" + id);
+
+  const entry = { id, name: nameById[id], date: today(), ts: Date.now() };
+
+  if (track === "weight") {
+    if (!w.value && !r.value) return;
+    if (w.value) entry.weight = Math.round(parseFloat(w.value) * 10) / 10;
+    if (r.value) entry.reps = Math.round(parseFloat(r.value));
+  } else if (track === "reps") {
+    if (!r.value) return;
+    entry.reps = Math.round(parseFloat(r.value));
+  } else {
+    if (!v.value.trim()) return;
+    entry.value = v.value.trim();
+  }
+
+  LOG.push(entry);
+  saveLog();
+
+  btn.textContent = persistent ? "Saved" : "Saved (session)";
+  btn.classList.add("saved");
+  setTimeout(() => { btn.textContent = "Save"; btn.classList.remove("saved"); }, 1600);
+
+  [w, r, v].forEach(el => { if (el) el.value = ""; });
+  btn.closest(".log-zone").querySelector(".last-time").innerHTML =
+    `Last time · ${prettyDate(entry.date)} — <b>${fmtEntry(entry)}</b>`;
+
+  renderHistory();
+}
+
+/* ── During pregnancy ── */
+const duringBody = document.getElementById("during-body");
+let activeTri = "all";
+
+document.querySelectorAll(".tri-btn").forEach(b => {
+  b.addEventListener("click", () => {
+    activeTri = b.dataset.tri;
+    document.querySelectorAll(".tri-btn").forEach(x =>
+      x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    renderDuring();
+  });
+});
+
+function renderDuring() {
+  let html = "", total = 0;
+  DURING.forEach(g => {
+    const items = activeTri === "all" ? g.items : g.items.filter(e => e.tri.includes(Number(activeTri)));
+    if (!items.length) return;
+    total += items.length;
+    html += `<div class="cat${g.warn ? " warn" : ""}">
+      <div class="cat-head"><h3>${g.cat}</h3>
+        <span class="cat-count">${items.length} ${items.length === 1 ? "entry" : "entries"}</span></div>
+      <div class="ex-list">` + items.map(e => `
+        <div class="ex">
+          <div class="ex-top"><span class="ex-name">${e.name}</span>
+            <span class="tri-pills">${e.tri.map(n => `<span class="pill t${n}">T${n}</span>`).join("")}</span></div>
+          <p class="ex-how">${e.how}</p>
+          <p class="ex-tip">${e.tip}</p>
+        </div>`).join("") + `</div></div>`;
+  });
+  duringBody.innerHTML = total ? html : `<div class="empty">Nothing listed for this trimester.</div>`;
+}
+
+/* ── History ── */
+const histBody = document.getElementById("hist-body");
+const histCount = document.getElementById("hist-count");
+
+function renderHistory() {
+  histCount.textContent = LOG.length
+    ? `${LOG.length} ${LOG.length === 1 ? "entry" : "entries"}`
+    : "No entries yet";
+
+  if (!LOG.length) {
+    histBody.innerHTML = `<div class="empty">Nothing logged yet. Save a set from the training plan and it'll show up here.</div>`;
+    return;
+  }
+
+  const byDate = {};
+  LOG.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
+
+  histBody.innerHTML = Object.keys(byDate).sort().reverse().map(date => `
+    <div class="hist-day"><div class="hist-date">${prettyDate(date)}</div>
+      ${byDate[date].sort((a,b) => b.ts - a.ts).map(e => `
+        <div class="hist-row">
+          <span class="hist-name">${e.name}</span>
+          <span class="hist-val">${fmtEntry(e)}</span>
+          <button class="del-btn" data-del="${e.ts}" aria-label="Delete entry">×</button>
+        </div>`).join("")}
+    </div>`).join("");
+
+  histBody.querySelectorAll("[data-del]").forEach(b => {
+    b.addEventListener("click", () => {
+      LOG = LOG.filter(e => String(e.ts) !== b.dataset.del);
+      saveLog(); renderHistory(); renderDay();
+    });
+  });
+}
+
+document.getElementById("clear-all").addEventListener("click", () => {
+  if (!LOG.length) return;
+  if (!confirm("Delete every logged entry? This can't be undone.")) return;
+  LOG = []; saveLog(); renderHistory(); renderDay();
+});
+
+document.getElementById("export-btn").addEventListener("click", () => {
+  if (!LOG.length) { alert("Nothing to export yet."); return; }
+  const blob = new Blob([JSON.stringify(LOG, null, 2)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `training-log-${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+const importFile = document.getElementById("import-file");
+document.getElementById("import-btn").addEventListener("click", () => importFile.click());
+importFile.addEventListener("change", () => {
+  const f = importFile.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data)) throw new Error("bad shape");
+      const seen = new Set(LOG.map(e => e.ts));
+      data.forEach(e => { if (e && e.ts && !seen.has(e.ts)) LOG.push(e); });
+      LOG.sort((a,b) => a.ts - b.ts);
+      saveLog(); renderHistory(); renderDay();
+    } catch (e) {
+      alert("That file couldn't be read as a training log backup.");
+    }
+    importFile.value = "";
+  };
+  reader.readAsText(f);
+});
+
+/* ── Phase switch ── */
+document.querySelectorAll(".phase-btn").forEach(b => {
+  b.addEventListener("click", () => {
+    const p = b.dataset.phase;
+    document.querySelectorAll(".phase-btn").forEach(x =>
+      x.setAttribute("aria-selected", x === b ? "true" : "false"));
+    document.getElementById("panel-pre").hidden     = p !== "pre";
+    document.getElementById("panel-during").hidden  = p !== "during";
+    document.getElementById("panel-history").hidden = p !== "history";
+  });
+});
+
+/* ── Boot ── */
+loadLog();
+syncBanner();
+renderDay();
+renderDuring();
+renderHistory();
+</script>
+</body>
+</html>
